@@ -4,6 +4,8 @@
 
 import { escapeHtml, parseIcsDateValue } from './ics.js';
 
+const ICON_MAP_PIN = '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>';
+
 /**
  * Return true when an event record still requires an operator approval decision.
  * @param {Record<string, any>} record Normalized event record.
@@ -364,7 +366,7 @@ export function renderCalendarMonth({ calendarDate, records, currentFilter }) {
             const timeStr = formatShortTime(ev.start);
             const statusClass = getEventStatusClass(ev);
             const durationStr = formatDuration(ev.start, ev.end);
-            const tooltip = `${ev.title} (${durationStr})\n${formatShortDateTime(ev.start)} – ${formatShortDateTime(ev.end)}${ev.location ? '\n📍 ' + ev.location : ''}\nFrom: ${ev.email_sender || '—'}`;
+            const tooltip = `${ev.title} (${durationStr})\n${formatShortDateTime(ev.start)} – ${formatShortDateTime(ev.end)}${ev.location ? '\nLocation: ' + ev.location : ''}\nFrom: ${ev.email_sender || '—'}`;
             html += `    <div class="cal-event-pill ${statusClass}" title="${escapeHtml(tooltip)}" data-email-id="${escapeHtml(ev.email_id || '')}" data-pending="${ev.pending ? 'true' : 'false'}">`;
             html += `      <span class="pill-time">${escapeHtml(timeStr)}</span>`;
             html += `      <span class="pill-title">${escapeHtml(ev.title)}</span>`;
@@ -502,7 +504,7 @@ export function renderCalendarWeek({ calendarDate, records, currentFilter }) {
             const durationText = formatDuration(ev.start, ev.end);
             const widthPct = 100 / item.totalCols;
             const leftPct = item.col * widthPct;
-            const tooltip = `${ev.title} (${durationText})\n${timeRange}\n${ev.location ? '📍 ' + ev.location + '\n' : ''}From: ${ev.email_sender || '—'}`;
+            const tooltip = `${ev.title} (${durationText})\n${timeRange}\n${ev.location ? 'Location: ' + ev.location + '\n' : ''}From: ${ev.email_sender || '—'}`;
 
             html += `      <div class="cal-week-event-card ${statusClass}" `;
             html += `           data-top="${item.top}" data-height="${item.height}" data-width-pct="${widthPct}" data-left-pct="${leftPct}" `;
@@ -516,7 +518,7 @@ export function renderCalendarWeek({ calendarDate, records, currentFilter }) {
             html += '        </div>';
             html += `        <div class="cal-week-event-title">${escapeHtml(ev.title)}</div>`;
             if (ev.location && item.height >= 48) {
-                html += `        <div class="cal-week-event-location">📍 ${escapeHtml(ev.location)}</div>`;
+                html += `        <div class="cal-week-event-location">${ICON_MAP_PIN}<span>${escapeHtml(ev.location)}</span></div>`;
             }
             html += '      </div>';
         }

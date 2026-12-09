@@ -168,3 +168,40 @@ def test_index_route_renders_calendar_markup():
             assert "view-mode-calendar" in html
             assert "calendar-month-view" in html
             assert "calendar-week-view" in html
+
+
+def test_event_editor_contains_schedule_picker_and_weekday_preview():
+    """Verify Event Preview & Edit includes the schedule picker, weekday preview, and clean CSS."""
+    root_dir = Path(app.root_path)
+    index_html = (root_dir / "templates" / "index.html").read_text(encoding="utf-8")
+    for elem_id in (
+        "dt-schedule-section",
+        "dt-schedule-summary",
+        "edit-start-weekday",
+        "edit-end-weekday",
+        "edit-start-date-btn",
+        "edit-end-date-btn",
+        "edit-start-time",
+        "edit-end-time",
+        "dt-calendar-popover",
+        "dt-time-popover",
+        "dt-iso-toggle-btn",
+        "edit-event-start",
+        "edit-event-end",
+    ):
+        assert f'id="{elem_id}"' in index_html, f"Missing #{elem_id} in templates/index.html"
+
+    picker_js = (root_dir / "static" / "js" / "datetime-picker.js").read_text(encoding="utf-8")
+    for fn_name in (
+        "export function parseIsoDateTime(",
+        "export function buildScheduleSummary(",
+        "export function initDateTimeEditor(",
+        "export function syncDateTimeEditorFromInputs(",
+        "export function closeOpenDateTimePopover(",
+    ):
+        assert fn_name in picker_js, f"Missing {fn_name} in static/js/datetime-picker.js"
+
+    app_css = (root_dir / "static" / "css" / "app.css").read_text(encoding="utf-8")
+    for css_cls in (".dt-summary-bar", ".dt-popover", ".dt-weekday-badge", ".dt-duration-chip"):
+        assert css_cls in app_css, f"Missing {css_cls} in static/css/app.css"
+    assert "transition: all" not in app_css

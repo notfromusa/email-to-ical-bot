@@ -18,6 +18,19 @@ import {
     layoutDayEvents,
     parseEventDate,
 } from '../../static/js/calendar.js';
+import {
+    applyDurationMinutes,
+    buildScheduleSummary,
+    formatDateToIso,
+    formatRelativeDayHint,
+    formatTimeHHMM,
+    formatTriggerDate,
+    getCalendarMonthDays,
+    getWeekdayInfo,
+    parseIsoDateTime,
+    parseTimeInput,
+    shiftDateByDays,
+} from '../../static/js/datetime-picker.js';
 
 test('escapeHtml neutralizes HTML tags, quotes, and ampersands', () => {
     const raw = `<script>alert("xss" & '1')</script>`;
@@ -210,5 +223,118 @@ test('layoutDayEvents separates overlapping meetings into distinct columns and k
     assert.equal(byId['short-later'].col, 0);
     assert.equal(byId['short-later'].top, 13 * 60);
     assert.equal(byId['short-later'].height, 26); // minimum height floor for 15m event
+});
+
+test('parseIsoDateTime handles timezone-aware, naive, date-only, and invalid calendar dates', () => {
+    const aware = parseIsoDateTime('2026-11-27T14:30:00+01:00');
+    assert.ok(aware);
+    assert.equal(aware.hasTimezone, true);
+    assert.equal(aware.date instanceof Date, true);
+
+    const utc = parseIsoDateTime('2026-11-27T13:30:00Z');
+    assert.ok(utc);
+    assert.equal(utc.hasTimezone, true);
+
+    const naive = parseIsoDateTime('2026-11-27 09:15:00');
+    assert.ok(naive);
+    assert.equal(naive.hasTimezone, false);
+    assert.equal(naive.date.getFullYear(), 2026);
+    assert.equal(naive.date.getMonth(), 10);
+    assert.equal(naive.date.getDate(), 27);
+    assert.equal(naive.date.getHours(), 9);
+    assert.equal(naive.date.getMinutes(), 15);
+
+    const dateOnly = parseIsoDateTime('2026-11-28');
+    assert.ok(dateOnly);
+    assert.equal(dateOnly.hasTimezone, false);
+    assert.equal(dateOnly.date.getHours(), 9);
+    assert.equal(dateOnly.date.getMinutes(), 0);
+
+    assert.equal(parseIsoDateTime('2026-02-30T10:00:00'), null);
+    assert.equal(parseIsoDateTime('2026-02-30T10:00:00Z'), null);
+    assert.equal(parseIsoDateTime(''), null);
+});
+
+test('formatDateToIso, parseTimeInput, and formatTimeHHMM handle 24-hour inputs cleanly', () => {
+    const dt = new Date(2026, 10, 27, 9, 5, 0, 0);
+    assert.equal(formatTimeHHMM(dt), '09:05');
+    assert.equal(formatDateToIso(dt, false), '2026-11-27T09:05:00');
+    const withOffset = formatDateToIso(dt, true);
+    assert.match(withOffset, /^2026-11-27T09:05:00[+-]\d{2}:\d{2}$/);
+
+    assert.deepEqual(parseTimeInput('14:30'), { hours: 14, minutes: 30 });
+    assert.deepEqual(parseTimeInput('9:5'), { hours: 9, minutes: 5 });
+    assert.deepEqual(parseTimeInput('14.30'), { hours: 14, minutes: 30 });
+    assert.deepEqual(parseTimeInput('1430'), { hours: 14, minutes: 30 });
+    assert.deepEqual(parseTimeInput('930'), { hours: 9, minutes: 30 });
+    assert.deepEqual(parseTimeInput('9'), { hours: 9, minutes: 0 });
+    assert.equal(parseTimeInput('25:00'), null);
+    assert.equal(parseTimeInput('12:75'), null);
+    assert.equal(parseTimeInput('abc'), null);
+});
+
+test('getWeekdayInfo, formatRelativeDayHint, shiftDateByDays, and applyDurationMinutes', () => {
+    const friday = new Date(2026, 10, 27, 14, 0, 0, 0);
+    const saturday = new Date(2026, 10, 28, 14, 0, 0, 0);
+    const sunday = new Date(2026, 10, 29, 14, 0, 0, 0);
+
+    assert.deepEqual(getWeekdayInfo(friday), { short: 'Fri', long: 'Friday', isWeekend: false });
+    assert.deepEqual(getWeekdayInfo(saturday), { short: 'Sat', long: 'Saturday', isWeekend: true });
+    assert.deepEqual(getWeekdayInfo(sunday), { short: 'Sun', long: 'Sunday', isWeekend: true });
+    assert.ok(formatTriggerDate(friday).includes('Fri'));
+
+    assert.equal(formatRelativeDayHint(friday, friday), 'Today');
+    assert.equal(formatRelativeDayHint(saturday, friday), 'Tomorrow');
+    assert.equal(formatRelativeDayHint(new Date(2026, 10, 26, 10, 0), friday), 'Yesterday');
+    assert.equal(formatRelativeDayHint(new Date(2026, 11, 2, 10, 0), friday), 'In 5 days');
+    assert.equal(formatRelativeDayHint(new Date(2026, 10, 24, 10, 0), friday), '3 days ago');
+
+    const shifted = shiftDateByDays(friday, 4);
+    assert.equal(shifted.getFullYear(), 2026);
+    assert.equal(shifted.getMonth(), 11);
+    assert.equal(shifted.getDate(), 1);
+    assert.equal(shifted.getHours(), 14);
+
+    const lateStart = new Date(2026, 10, 27, 23, 30, 0, 0);
+    const rolledEnd = applyDurationMinutes(lateStart, 90);
+    assert.equal(rolledEnd.getDate(), 28);
+    assert.equal(rolledEnd.getHours(), 1);
+    assert.equal(rolledEnd.getMinutes(), 0);
+});
+
+test('getCalendarMonthDays builds Monday-first grid and buildScheduleSummary surfaces sanity checks', () => {
+    const novCells = getCalendarMonthDays(2026, 10); // Nov 2026 starts on Sunday -> 6 leading days (Oct 26..31)
+    assert.equal(novCells.length % 7, 0);
+    assert.equal(novCells[0].date.getDay(), 1); // Monday
+    assert.equal(novCells[0].isCurrentMonth, false);
+    assert.equal(novCells[5].isWeekend, true);
+    assert.equal(novCells[6].date.getDate(), 1);
+    assert.equal(novCells[6].isCurrentMonth, true);
+
+    const now = new Date(2026, 10, 27, 12, 0, 0, 0);
+    const start = new Date(2026, 10, 28, 10, 0, 0, 0); // Saturday (future weekend)
+    const endSameDay = new Date(2026, 10, 28, 11, 30, 0, 0);
+    const weekendSummary = buildScheduleSummary(start, endSameDay, now);
+    assert.equal(weekendSummary.valid, true);
+    assert.equal(weekendSummary.invalidRange, false);
+    assert.equal(weekendSummary.isPast, false);
+    assert.equal(weekendSummary.isWeekend, true);
+    assert.equal(weekendSummary.isMultiDay, false);
+    assert.equal(weekendSummary.durationMinutes, 90);
+    assert.equal(weekendSummary.durationLabel, '1h 30m');
+    assert.equal(weekendSummary.weekdayLabel, 'Saturday');
+    assert.equal(weekendSummary.relativeLabel, 'Tomorrow');
+
+    const endMulti = new Date(2026, 10, 30, 12, 0, 0, 0);
+    const multiSummary = buildScheduleSummary(start, endMulti, now);
+    assert.equal(multiSummary.isMultiDay, true);
+    assert.equal(multiSummary.weekdayLabel, 'Sat → Mon');
+
+    const pastStart = new Date(2026, 10, 25, 10, 0, 0, 0);
+    const invertedEnd = new Date(2026, 10, 25, 9, 0, 0, 0);
+    const invalidSummary = buildScheduleSummary(pastStart, invertedEnd, now);
+    assert.equal(invalidSummary.valid, false);
+    assert.equal(invalidSummary.invalidRange, true);
+    assert.equal(invalidSummary.isPast, true);
 });
 

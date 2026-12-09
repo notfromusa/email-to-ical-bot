@@ -8,6 +8,10 @@ import {
     renderCalendarWeek,
 } from './calendar.js';
 import {
+    closeOpenDateTimePopover,
+    initDateTimeEditor,
+} from './datetime-picker.js';
+import {
     addManualRecipient,
     approveCurrentEvent,
     closeDetails,
@@ -20,6 +24,7 @@ import {
     removeManualRecipient,
     renderEventCard,
     rescanCurrentEmail,
+    setApproveButtonLabel,
     triggerIcsPreviewUpdate,
 } from './events.js';
 import { formatBytes, formatDate } from './ics.js';
@@ -571,13 +576,15 @@ function bindEvents() {
             populateEventEditor(cand, true, isSent);
             const approveBtn = document.getElementById('detail-approve-btn');
             if (approveBtn) {
-                approveBtn.textContent = isSent ? '🔄 Re-send Invite' : 'Approve & Send';
+                setApproveButtonLabel(approveBtn, isSent);
             }
             triggerIcsPreviewUpdate();
         });
     }
 
-    ['edit-event-title', 'edit-event-start', 'edit-event-end', 'edit-event-location', 'edit-event-description'].forEach(id => {
+    initDateTimeEditor({ onChange: triggerIcsPreviewUpdate });
+
+    ['edit-event-title', 'edit-event-location', 'edit-event-description'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', triggerIcsPreviewUpdate);
     });
@@ -706,6 +713,9 @@ function bindEvents() {
 
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
+            if (closeOpenDateTimePopover()) {
+                return;
+            }
             if (detailsModal && detailsModal.classList.contains('open')) {
                 closeDetails();
             }

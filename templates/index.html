@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>iCal Bot Observatory</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
-    <link rel="alternate icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
-    <link rel="alternate icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png') }}">
+    <link rel="alternate icon" type="image/png" sizes="32x32"
+        href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <link rel="alternate icon" type="image/png" sizes="16x16"
+        href="{{ url_for('static', filename='favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
     <meta name="theme-color" content="#0b1221">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
+
 <body>
     <header class="hero">
         <div class="hero-title">
@@ -25,7 +29,8 @@
                 <button class="pill-button" id="logout-btn" type="button">Sign out</button>
             </div>
         </div>
-        <p>Live view of every email the bot inspected, how the LLM interpreted it, and whether an invite was generated. Use the filters to flip between confirmed events and informational scans.</p>
+        <p>Live view of every email the bot inspected, how the LLM interpreted it, and whether an invite was generated.
+            Use the filters to flip between confirmed events and informational scans.</p>
     </header>
 
     <main>
@@ -66,7 +71,8 @@
         <section class="credentials-panel" id="credentials-panel">
             <div>
                 <h2>Mailbox credentials</h2>
-                <p>Provide the mailbox password once. It is kept in memory only and never written to disk. Use HTTPS if accessing remotely.</p>
+                <p>Provide the mailbox password once. It is kept in memory only and never written to disk. Use HTTPS if
+                    accessing remotely.</p>
             </div>
             <div class="status-pill" id="credential-status">Status: unknown</div>
             <p class="detail-hint" id="credential-message"></p>
@@ -78,11 +84,13 @@
                     </div>
                     <div class="input-field">
                         <label for="credential-username">Exchange username (optional)</label>
-                        <input id="credential-username" type="text" autocomplete="username" placeholder="your-exchange-username">
+                        <input id="credential-username" type="text" autocomplete="username"
+                            placeholder="your-exchange-username">
                     </div>
                     <div class="input-field">
                         <label for="credential-password">Mailbox password</label>
-                        <input id="credential-password" type="password" autocomplete="current-password" placeholder="••••••••">
+                        <input id="credential-password" type="password" autocomplete="current-password"
+                            placeholder="••••••••">
                     </div>
                     <div>
                         <button class="pill-button accent" type="submit">Save credentials</button>
@@ -97,12 +105,30 @@
                     <div class="feed-title-row">
                         <h2>Processing feed</h2>
                         <div class="view-mode-toggle" role="tablist" aria-label="View mode">
-                            <button class="view-chip active" id="view-mode-calendar" type="button" role="tab" aria-selected="true">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <button class="view-chip active" id="view-mode-calendar" type="button" role="tab"
+                                aria-selected="true">
+                                <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
                                 <span>Calendar</span>
                             </button>
-                            <button class="view-chip" id="view-mode-list" type="button" role="tab" aria-selected="false">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            <button class="view-chip" id="view-mode-list" type="button" role="tab"
+                                aria-selected="false">
+                                <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                                </svg>
                                 <span>List</span>
                             </button>
                         </div>
@@ -132,15 +158,27 @@
             <div id="calendar-view-container" class="calendar-container">
                 <div class="calendar-toolbar">
                     <div class="calendar-nav-group">
-                        <button class="pill-button" id="cal-prev-btn" type="button" aria-label="Previous">&lt; Prev</button>
+                        <button class="pill-button btn-icon-left" id="cal-prev-btn" type="button"
+                            aria-label="Previous"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg><span>Prev</span></button>
                         <button class="pill-button" id="cal-today-btn" type="button">Today</button>
-                        <button class="pill-button" id="cal-next-btn" type="button" aria-label="Next">Next &gt;</button>
+                        <button class="pill-button btn-icon-right" id="cal-next-btn" type="button"
+                            aria-label="Next"><span>Next</span><svg class="ui-icon" width="16" height="16"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg></button>
                     </div>
                     <div class="calendar-heading" id="cal-current-label">November 2026</div>
                     <div class="calendar-toolbar-right">
                         <div class="calendar-subview-toggle" role="tablist" aria-label="Calendar view type">
-                            <button class="subview-chip active" id="subview-month-btn" type="button" role="tab" aria-selected="true">Month</button>
-                            <button class="subview-chip" id="subview-week-btn" type="button" role="tab" aria-selected="false">Week</button>
+                            <button class="subview-chip active" id="subview-month-btn" type="button" role="tab"
+                                aria-selected="true">Month</button>
+                            <button class="subview-chip" id="subview-week-btn" type="button" role="tab"
+                                aria-selected="false">Week</button>
                         </div>
                     </div>
                 </div>
@@ -165,7 +203,14 @@
                 Prompt injection flagged · Review details carefully
             </div>
             <div id="detail-error-banner" class="status-tag warn detail-error-banner hidden">
-                ⚠️ <span id="detail-error-text">Send failed. You can retry approving and sending.</span>
+                <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                    </path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span id="detail-error-text">Send failed. You can retry approving and sending.</span>
             </div>
             <div class="detail-grid">
                 <div class="detail-card">
@@ -197,43 +242,173 @@
                             <input type="checkbox" id="rescan-double-check">
                             <strong class="rescan-bar__title">Pass 2 Double-Check (LLM Self-QA)</strong>
                         </label>
-                        <span class="detail-hint rescan-bar__hint">Re-reads mailbox message and audits dates, times &amp; participants</span>
+                        <span class="detail-hint rescan-bar__hint">Re-reads mailbox message and audits dates, times
+                            &amp; participants</span>
                     </div>
-                    <button type="button" class="pill-button" id="detail-rescan-btn">
-                        🔄 Rescan Email
+                    <button type="button" class="pill-button btn-icon-left" id="detail-rescan-btn">
+                        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>Rescan Email</span>
                     </button>
                 </div>
                 <div class="rescan-bar__input-row">
-                    <input type="text" id="rescan-hint" placeholder="Optional hint for LLM (e.g. 'Look for doctor talk on Nov 15th' or room/date clues)" class="detail-editor-input rescan-bar__input">
+                    <input type="text" id="rescan-hint"
+                        placeholder="Optional hint for LLM (e.g. 'Look for doctor talk on Nov 15th' or room/date clues)"
+                        class="detail-editor-input rescan-bar__input">
                 </div>
             </div>
             <div id="detail-event-editor" class="detail-event-editor">
                 <div class="detail-event-editor__header">
                     <strong class="detail-event-editor__title">Event Preview &amp; Edit</strong>
-                    <span id="detail-edit-badge" class="status-tag info detail-event-editor__badge">Editable preview</span>
+                    <span id="detail-edit-badge" class="status-tag info detail-event-editor__badge">Editable
+                        preview</span>
                 </div>
                 <div class="detail-event-editor__grid">
                     <div>
                         <label for="edit-event-title" class="detail-editor-label">Title</label>
                         <input type="text" id="edit-event-title" class="detail-editor-input">
                     </div>
-                    <div class="detail-editor-row--two">
-                        <div>
-                            <label for="edit-event-start" class="detail-editor-label">Start Date &amp; Time (ISO)</label>
-                            <input type="text" id="edit-event-start" class="detail-editor-input" placeholder="YYYY-MM-DDTHH:MM:SS">
+                    <div id="dt-schedule-section" class="dt-schedule-section">
+                        <div id="dt-schedule-summary" class="dt-summary-bar" aria-live="polite">
+                            <div class="dt-summary-main">
+                                <span id="dt-summary-weekday" class="dt-summary-weekday">—</span>
+                                <span id="dt-summary-text" class="dt-summary-text">Select start and end date/time</span>
+                            </div>
+                            <div id="dt-summary-badges" class="dt-summary-badges"></div>
                         </div>
-                        <div>
-                            <label for="edit-event-end" class="detail-editor-label">End Date &amp; Time (ISO)</label>
-                            <input type="text" id="edit-event-end" class="detail-editor-input" placeholder="YYYY-MM-DDTHH:MM:SS">
+
+                        <div class="detail-editor-row--two dt-endpoints-grid">
+                            <div class="dt-endpoint" data-endpoint="start">
+                                <div class="dt-endpoint__header">
+                                    <span class="detail-editor-label dt-endpoint__title">Start</span>
+                                    <span id="edit-start-weekday" class="dt-weekday-badge">—</span>
+                                </div>
+                                <div class="dt-controls-row">
+                                    <div class="dt-date-group">
+                                        <button type="button" id="edit-start-prev-day" class="dt-step-btn"
+                                            title="Previous day" aria-label="Start date minus 1 day">−1d</button>
+                                        <button type="button" id="edit-start-date-btn" class="dt-date-trigger"
+                                            aria-haspopup="dialog" aria-expanded="false"
+                                            aria-controls="dt-calendar-popover">
+                                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            <span id="edit-start-date-label" class="dt-date-trigger__text">Pick
+                                                date</span>
+                                        </button>
+                                        <button type="button" id="edit-start-next-day" class="dt-step-btn"
+                                            title="Next day" aria-label="Start date plus 1 day">+1d</button>
+                                    </div>
+                                    <div class="dt-time-group">
+                                        <svg class="ui-icon dt-time-group__icon" width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                        <input type="text" id="edit-start-time" class="dt-time-input"
+                                            placeholder="HH:MM" inputmode="numeric" aria-label="Start time (24-hour)"
+                                            aria-haspopup="listbox" aria-expanded="false"
+                                            aria-controls="dt-time-popover" autocomplete="off">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dt-endpoint" data-endpoint="end">
+                                <div class="dt-endpoint__header">
+                                    <span class="detail-editor-label dt-endpoint__title">End</span>
+                                    <span id="edit-end-weekday" class="dt-weekday-badge">—</span>
+                                </div>
+                                <div class="dt-controls-row">
+                                    <div class="dt-date-group">
+                                        <button type="button" id="edit-end-prev-day" class="dt-step-btn"
+                                            title="Previous day" aria-label="End date minus 1 day">−1d</button>
+                                        <button type="button" id="edit-end-date-btn" class="dt-date-trigger"
+                                            aria-haspopup="dialog" aria-expanded="false"
+                                            aria-controls="dt-calendar-popover">
+                                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
+                                            <span id="edit-end-date-label" class="dt-date-trigger__text">Pick
+                                                date</span>
+                                        </button>
+                                        <button type="button" id="edit-end-next-day" class="dt-step-btn"
+                                            title="Next day" aria-label="End date plus 1 day">+1d</button>
+                                    </div>
+                                    <div class="dt-time-group">
+                                        <svg class="ui-icon dt-time-group__icon" width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <polyline points="12 6 12 12 16 14"></polyline>
+                                        </svg>
+                                        <input type="text" id="edit-end-time" class="dt-time-input"
+                                            placeholder="HH:MM" inputmode="numeric" aria-label="End time (24-hour)"
+                                            aria-haspopup="listbox" aria-expanded="false"
+                                            aria-controls="dt-time-popover" autocomplete="off">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dt-footer-bar">
+                            <div class="dt-duration-group" role="group" aria-label="Quick duration presets">
+                                <span class="dt-duration-label">Duration</span>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="30">30m</button>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="45">45m</button>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="60">1h</button>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="90">1.5h</button>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="120">2h</button>
+                                <button type="button" class="dt-duration-chip" data-duration-minutes="180">3h</button>
+                            </div>
+                            <button type="button" id="dt-iso-toggle-btn" class="dt-iso-toggle"
+                                aria-expanded="false" aria-controls="dt-raw-iso-panel">Raw ISO</button>
+                        </div>
+
+                        <div id="dt-calendar-popover" class="dt-popover dt-popover--calendar" role="dialog"
+                            aria-label="Choose date" aria-hidden="true"></div>
+                        <div id="dt-time-popover" class="dt-popover dt-popover--time" role="listbox"
+                            aria-label="Choose time" aria-hidden="true"></div>
+
+                        <div id="dt-raw-iso-panel" class="detail-editor-row--two dt-raw-iso-panel hidden">
+                            <div>
+                                <label for="edit-event-start" class="detail-editor-label">Start Date &amp; Time
+                                    (ISO)</label>
+                                <input type="text" id="edit-event-start" class="detail-editor-input"
+                                    placeholder="YYYY-MM-DDTHH:MM:SS">
+                            </div>
+                            <div>
+                                <label for="edit-event-end" class="detail-editor-label">End Date &amp; Time
+                                    (ISO)</label>
+                                <input type="text" id="edit-event-end" class="detail-editor-input"
+                                    placeholder="YYYY-MM-DDTHH:MM:SS">
+                            </div>
                         </div>
                     </div>
                     <div>
                         <label for="edit-event-location" class="detail-editor-label">Location</label>
-                        <input type="text" id="edit-event-location" class="detail-editor-input" placeholder="Physical location or virtual meeting link">
+                        <input type="text" id="edit-event-location" class="detail-editor-input"
+                            placeholder="Physical location or virtual meeting link">
                     </div>
                     <div>
                         <label for="edit-event-description" class="detail-editor-label">Description / Agenda</label>
-                        <textarea id="edit-event-description" class="detail-editor-input detail-editor-textarea" rows="4" placeholder="Comprehensive event agenda, links, and context"></textarea>
+                        <textarea id="edit-event-description" class="detail-editor-input detail-editor-textarea"
+                            rows="4" placeholder="Comprehensive event agenda, links, and context"></textarea>
                     </div>
                     <pre id="detail-ics" class="hidden"></pre>
                 </div>
@@ -242,7 +417,8 @@
             <pre id="detail-llm-prompt"></pre>
             <h3>LLM response</h3>
             <pre id="detail-llm-response"></pre>
-            <p class="detail-hint">Raw email bodies are never persisted; inspect the prompt or original mailbox if additional context is required.</p>
+            <p class="detail-hint">Raw email bodies are never persisted; inspect the prompt or original mailbox if
+                additional context is required.</p>
             <h3>Decision history</h3>
             <div id="detail-approval-log" class="decision-log"></div>
             <div class="modal__actions">
@@ -259,14 +435,17 @@
         <div class="modal__content">
             <button type="button" class="close-btn" id="manual-eval-close-x" aria-label="Close modal">&times;</button>
             <h2>Evaluate pasted email text</h2>
-            <p class="detail-hint">Paste subject/body and run the current LLM extraction prompt without storing anything in history.</p>
+            <p class="detail-hint">Paste subject/body and run the current LLM extraction prompt without storing anything
+                in history.</p>
             <div class="manual-eval-form">
                 <input type="text" id="manual-eval-subject" placeholder="Subject (optional)">
                 <input type="text" id="manual-eval-reference" placeholder="Reference timestamp (optional ISO-8601)">
                 <textarea id="manual-eval-body" placeholder="Paste email body here..."></textarea>
                 <div class="manual-eval-actions">
-                    <button class="pill-button" type="button" id="manual-eval-download-btn" disabled>Download ICS</button>
-                    <button class="pill-button" type="button" id="manual-eval-send-self-btn" disabled>Send to my inbox</button>
+                    <button class="pill-button" type="button" id="manual-eval-download-btn" disabled>Download
+                        ICS</button>
+                    <button class="pill-button" type="button" id="manual-eval-send-self-btn" disabled>Send to my
+                        inbox</button>
                     <button class="pill-button" type="button" id="manual-eval-close-btn">Close</button>
                     <button class="pill-button accent" id="manual-eval-run-btn" type="button">Evaluate</button>
                 </div>
@@ -289,4 +468,5 @@
 
     <script type="module" nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
+
 </html>

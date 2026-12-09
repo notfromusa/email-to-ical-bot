@@ -4,7 +4,36 @@
 
 import { postJsonWithCsrf } from './api.js';
 import { isPending } from './calendar.js';
+import {
+    resetDateTimeEditor,
+    syncDateTimeEditorFromInputs,
+    validateEditorSchedule,
+} from './datetime-picker.js';
 import { escapeHtml, formatDate, renderIcsPreview } from './ics.js';
+
+const ICON_ALERT_TRIANGLE = '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+const ICON_REFRESH = '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>';
+
+/**
+ * Update a button's label and optional leading SVG icon with optical padding.
+ * @param {HTMLElement|null} btn Target button element.
+ * @param {string} iconSvg Static inline SVG markup or empty string.
+ * @param {string} label Visible button label text.
+ */
+function setButtonWithIcon(btn, iconSvg, label) {
+    if (!btn) return;
+    btn.classList.toggle('btn-icon-left', Boolean(iconSvg));
+    btn.innerHTML = iconSvg ? `${iconSvg}<span>${escapeHtml(label)}</span>` : escapeHtml(label);
+}
+
+/**
+ * Update the detail modal approve/re-send button label and leading icon.
+ * @param {HTMLElement|null} btn Approve button element.
+ * @param {boolean} isSent Whether the candidate or event was previously sent.
+ */
+export function setApproveButtonLabel(btn, isSent) {
+    setButtonWithIcon(btn, isSent ? ICON_REFRESH : '', isSent ? 'Re-send Invite' : 'Approve & Send');
+}
 
 let currentDetail = null;
 let currentModalRecipients = [];
@@ -14,7 +43,7 @@ let previewDebounceTimer = null;
 
 let hooks = {
     getConfig: () => ({}),
-    refreshFeedAndStats: () => {},
+    refreshFeedAndStats: () => { },
 };
 
 /**
@@ -90,7 +119,7 @@ export function renderEventCard(event) {
     const statusClass = isLlmError ? 'warn' : (pendingApproval ? 'info' : (hasEvent ? 'success' : 'info'));
     let statusLabel = event.status || (hasEvent ? 'Event detected' : 'No event detected');
     if (isLlmError) {
-        statusLabel = '⚠️ LLM failed · Retry available';
+        statusLabel = 'LLM failed · Retry available';
     } else if (event.status === 'send_error') {
         statusLabel = 'Send failed · Retry available';
     } else if (pendingApproval) {
@@ -125,7 +154,7 @@ export function renderEventCard(event) {
     }
 
     const cardTitle = isLlmError
-        ? '⚠️ LLM Extraction Failed'
+        ? 'LLM Extraction Failed'
         : (hasEvent ? (event.event_title || 'Untitled event') : 'No event extracted');
     const cardDesc = isLlmError
         ? (event.error ? `Error: ${event.error}` : 'The LLM call encountered an error or timeout during processing.')
@@ -134,9 +163,9 @@ export function renderEventCard(event) {
 
     return `
         <article class="event-card ${isLlmError ? 'event-card--warn' : (hasEvent ? 'event-card--invite' : 'event-card--info')}" data-email-id="${safeEmailId}">
-            <h3>${escapeHtml(cardTitle)}</h3>
+            <h3>${isLlmError ? ICON_ALERT_TRIANGLE : ''}<span>${escapeHtml(cardTitle)}</span></h3>
             <p>${escapeHtml(cardDesc)}</p>
-            <span class="status-tag ${escapeHtml(statusClass)}">${escapeHtml(statusLabel)}</span>
+            <span class="status-tag ${escapeHtml(statusClass)}">${isLlmError ? ICON_ALERT_TRIANGLE : ''}<span>${escapeHtml(statusLabel)}</span></span>
             ${promptInjection ? '<span class="status-tag info">Prompt injection flagged</span>' : ''}
             <div class="event-meta">${extraMeta.join('')}</div>
             <div class="card-actions">
@@ -224,11 +253,13 @@ export function renderRecipientPicker(recipients, retainState = false) {
             const isChecked = currentCheckedRecipients.has(addr);
             const isManual = manualRecipients.has(addr);
             return `
-                <label class="recipient-pill" for="recip-${idx}">
-                    <input type="checkbox" class="recipient-checkbox" id="recip-${idx}" value="${escapeHtml(addr)}" ${isChecked ? 'checked' : ''}>
-                    <span>${escapeHtml(addr)}</span>
-                    ${isManual ? `<button type="button" class="recipient-remove-btn" data-recipient-addr="${escapeHtml(addr)}" title="Remove recipient">&times;</button>` : ''}
-                </label>
+                <div class="recipient-pill">
+                    <label class="recipient-pill__label" for="recip-${idx}">
+                        <input type="checkbox" class="recipient-checkbox" id="recip-${idx}" value="${escapeHtml(addr)}" ${isChecked ? 'checked' : ''}>
+                        <span>${escapeHtml(addr)}</span>
+                    </label>
+                    ${isManual ? `<button type="button" class="recipient-remove-btn" data-recipient-addr="${escapeHtml(addr)}" title="Remove recipient" aria-label="Remove ${escapeHtml(addr)}">&times;</button>` : ''}
+                </div>
             `;
         }).join('');
     } else {
@@ -343,6 +374,7 @@ export function populateEventEditor(candidate, _canEdit, isSent = false) {
     const editor = document.getElementById('detail-event-editor');
     if (!editor) return;
     if (!candidate) {
+        resetDateTimeEditor();
         editor.classList.add('hidden');
         return;
     }
@@ -363,6 +395,7 @@ export function populateEventEditor(candidate, _canEdit, isSent = false) {
     if (endInput) { endInput.value = candidate.end_datetime || candidate.event_end || ''; endInput.disabled = false; }
     if (locInput) { locInput.value = candidate.location || candidate.event_location || ''; locInput.disabled = false; }
     if (descInput) { descInput.value = candidate.description || candidate.event_description || ''; descInput.disabled = false; }
+    syncDateTimeEditorFromInputs();
 }
 
 /**
@@ -396,7 +429,7 @@ export function triggerIcsPreviewUpdate() {
                     renderIcsPreview(null, 'detail-ics', data.ics_content);
                 }
             })
-            .catch(() => {});
+            .catch(() => { });
     }, 350);
 }
 
@@ -478,7 +511,7 @@ export function openEventDetails(emailId, focusApproval = false) {
             noteInput.value = '';
             const hasEvent = Boolean(record.has_event);
             approveBtn.classList.toggle('hidden', !hasEvent);
-            approveBtn.textContent = isAlreadySent ? '🔄 Re-send Invite' : 'Approve & Send';
+            setApproveButtonLabel(approveBtn, isAlreadySent);
             declineBtn.classList.toggle('hidden', !(canDecide && !isAlreadySent));
             approverInput.classList.toggle('hidden', !hasEvent);
             noteInput.classList.toggle('hidden', !hasEvent);
@@ -525,6 +558,7 @@ export function closeDetails() {
         if (candidateSelect) candidateSelect.innerHTML = '';
         if (candidateHint) candidateHint.textContent = '';
         populateEventEditor(null, false);
+        resetDateTimeEditor();
         const rawIcs = document.getElementById('detail-ics');
         if (rawIcs) rawIcs.textContent = '';
     } catch (err) {
@@ -674,6 +708,11 @@ export function declineEvent(emailId, payload = {}) {
  */
 export function approveCurrentEvent() {
     if (!currentDetail) return;
+    const scheduleCheck = validateEditorSchedule();
+    if (!scheduleCheck.ok) {
+        alert(scheduleCheck.message);
+        return;
+    }
     const payload = getDecisionPayload();
     if (!payload.recipients || !payload.recipients.length) {
         alert('Select at least one recipient before sending.');
@@ -702,7 +741,7 @@ export function rescanCurrentEmail() {
     if (btn) {
         btn.disabled = true;
         btn.classList.add('loading');
-        btn.textContent = doubleCheck ? 'Auditing & Rescanning...' : 'Rescanning...';
+        setButtonWithIcon(btn, ICON_REFRESH, doubleCheck ? 'Auditing & Rescanning...' : 'Rescanning...');
     }
     postJsonWithCsrf(`/api/events/${encodeURIComponent(currentDetail.email_id)}/rescan`, {
         method: 'POST',
@@ -732,7 +771,7 @@ export function rescanCurrentEmail() {
             if (btn) {
                 btn.disabled = false;
                 btn.classList.remove('loading');
-                btn.textContent = '🔄 Rescan Email';
+                setButtonWithIcon(btn, ICON_REFRESH, 'Rescan Email');
             }
         });
 }
